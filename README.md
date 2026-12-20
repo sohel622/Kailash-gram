@@ -1,9 +1,6 @@
-# Sohel Clips — share page
+# Flashgram
 
-Small share page for Sohel Clips videos.
+Official Flashgram website. Download the Android app and open shared videos in the app.
 
-- Link format: `https://sohel622.github.io/Kailash-gram/?v=<video_id>`
-- Also works: `https://sohel622.github.io/Kailash-gram/video/<video_id>`
-- The page opens the app with `sohelclips://video/<video_id>`.
-
-To go live: GitHub repo → Settings → Pages → Source: Deploy from a branch → Branch: `main` / `(root)` → Save.
+- Home page: showcase + Download button (Flashgram.apk)
+- Share link: `?v=<video-id>` opens the video in the app
