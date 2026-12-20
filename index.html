@@ -38,6 +38,19 @@ footer{text-align:center;color:#8a8a9c;padding:28px;border-top:1px solid rgba(25
 #openbox{display:none;position:fixed;inset:0;z-index:100;background:#07070d;align-items:center;justify-content:center;text-align:center;padding:24px}
 #openbox .card{max-width:380px}#openbox p{color:#c9c9d6;line-height:1.55}
 @media(max-width:760px){.row{grid-template-columns:1fr;text-align:center}.p1,.p3{display:none}.stage{min-height:0}}
+
+.reels{max-width:1080px;margin:0 auto;padding:20px 22px 10px;text-align:center}
+.reelgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:26px;text-align:left}
+.reelcard{position:relative;border-radius:18px;overflow:hidden;background:#15151f;cursor:pointer;border:1px solid rgba(255,255,255,.1);transition:transform .2s}
+.reelcard:hover{transform:translateY(-4px) scale(1.02)}
+.reelcard img{width:100%;aspect-ratio:9/14;object-fit:cover;display:block;background:#222}
+.reelcard .meta{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:13px}
+.reelcard .play{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 10px;font-size:13px}
+#player{display:none;position:fixed;inset:0;z-index:200;background:#000;flex-direction:column;align-items:center;justify-content:center}
+#player video{width:100%;height:100%;object-fit:contain;background:#000}
+#player .bar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:linear-gradient(rgba(0,0,0,.7),transparent);z-index:2}
+#player .x{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:22px;width:42px;height:42px;border-radius:50%;cursor:pointer}
+#playmsg{position:absolute;bottom:90px;left:16px;right:16px;text-align:center;color:#ddd;text-shadow:0 1px 6px #000}
 </style>
 </head>
 <body>
@@ -68,6 +81,19 @@ footer{text-align:center;color:#8a8a9c;padding:28px;border-top:1px solid rgba(25
   <div class="phone p3"><img data-img="profile" alt="Flashgram profile"></div>
 </div>
 
+
+<div class="reels" id="reels">
+  <span class="tag">Trending Reels</span>
+  <h2>Viral &amp; new videos</h2>
+  <p style="color:#c9c9d6">Scroll down and tap any video to watch it big.</p>
+  <div class="reelgrid" id="reelgrid"><p style="color:#8a8a9c">Loading videos…</p></div>
+</div>
+<div id="player">
+  <div class="bar"><strong id="playtitle">Flashgram</strong><button class="x" id="playclose" aria-label="Close">✕</button></div>
+  <video id="playvid" controls playsinline></video>
+  <p id="playmsg"></p>
+  <p style="position:absolute;bottom:22px"><a class="btn" id="playopen" href="#">Open in app</a></p>
+</div>
 <section>
   <div class="row">
     <div><span class="tag">Home Feed</span><h2>Your feed, your vibe</h2><p>Scroll through videos from creators you love. Like, comment, share and save — the feed learns what you enjoy and brings more of it to you.</p></div>
@@ -170,6 +196,57 @@ document.querySelectorAll('[data-download]').forEach(function(a){
     }).catch(function(){ a.textContent=old; alert('Download failed. Please try again.'); });
   });
 });
+</script>
+
+<script>
+(function(){
+  var SB='https://oppwfervzdiogunonbot.supabase.co';
+  var KEY='sb_publishable_c8T9hDVS7sPjifDx0RDmIA_2RKrArbx';
+  var grid=document.getElementById('reelgrid');
+  // Safe columns only: never request the raw video link.
+  var q=SB+'/rest/v1/clips_videos?select=id,caption,thumb_url,views,created_at,meta,clips_profiles!clips_videos_user_id_fkey(username)'
+       +'&is_private=eq.false&order=created_at.desc&limit=30';
+  fetch(q,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+   .then(function(r){return r.json();})
+   .then(function(rows){
+     if(!rows||!rows.length){grid.innerHTML='<p style="color:#8a8a9c">No videos yet.</p>';return;}
+     var now=Date.now();
+     rows.sort(function(a,b){
+       var sa=(a.views||0)+Math.max(0,50-(now-new Date(a.created_at))/864e5);
+       var sb=(b.views||0)+Math.max(0,50-(now-new Date(b.created_at))/864e5);
+       return sb-sa;});
+     grid.innerHTML='';
+     rows.forEach(function(v){
+       var user=(v.clips_profiles&&v.clips_profiles.username)||'flashgram';
+       var card=document.createElement('div');card.className='reelcard';
+       var img=document.createElement('img');img.loading='lazy';img.alt='';img.src=v.thumb_url||'';
+       var play=document.createElement('span');play.className='play';play.textContent='▶ '+(v.views||0);
+       var meta=document.createElement('div');meta.className='meta';
+       meta.textContent='@'+user+(v.caption?' · '+v.caption:'');
+       card.appendChild(img);card.appendChild(play);card.appendChild(meta);
+       card.onclick=function(){openPlayer(v,user);};
+       grid.appendChild(card);
+     });
+   })
+   .catch(function(){grid.innerHTML='<p style="color:#8a8a9c">Videos could not load. Download the app to watch.</p>';});
+  var player=document.getElementById('player'),vid=document.getElementById('playvid');
+  function openPlayer(v,user){
+    document.getElementById('playtitle').textContent='@'+user;
+    document.getElementById('playopen').href='sohelclips://video/'+v.id;
+    document.getElementById('playmsg').textContent='';
+    vid.poster=v.thumb_url||'';
+    var fid=v.meta&&v.meta.tg_file_id;
+    // Token-free proxy route; if it cannot stream, poster + Open in app stays.
+    vid.src=fid?SB+'/functions/v1/clips-telegram/file/'+encodeURIComponent(fid):'';
+    vid.onerror=function(){document.getElementById('playmsg').textContent='Tap “Open in app” to watch this video in Flashgram.';};
+    player.style.display='flex';
+    if(player.requestFullscreen)player.requestFullscreen().catch(function(){});
+    vid.play().catch(function(){});
+  }
+  function closePlayer(){vid.pause();vid.removeAttribute('src');vid.load();player.style.display='none';
+    if(document.fullscreenElement)document.exitFullscreen().catch(function(){});}
+  document.getElementById('playclose').onclick=closePlayer;
+})();
 </script>
 </body>
 </html>
