@@ -130,6 +130,7 @@ footer{text-align:center;color:#8a8a9c;padding:28px;border-top:1px solid rgba(25
   // Share deep link: ?v=<id> opens the video in the app.
   function getId(){
     var q=new URLSearchParams(location.search);
+    var lv=q.get('lv'); if(lv) return 'long:'+lv;
     var id=q.get('v')||q.get('video')||q.get('id');
     if(id) return id;
     var m=location.pathname.match(/\/video\/([^\/]+)/);
@@ -141,12 +142,12 @@ footer{text-align:center;color:#8a8a9c;padding:28px;border-top:1px solid rgba(25
     var id=String(raw).trim();
     var box=document.getElementById('openbox');
     box.style.display='flex';
-    if(!/^[A-Za-z0-9_-]+$/.test(id)){
+    if(!/^(long:)?[A-Za-z0-9_-]+$/.test(id)){
       document.getElementById('openmsg').textContent='This video link is not valid.';
       document.getElementById('openbtn').style.display='none';
       return;
     }
-    var target='sohelclips://video/'+encodeURIComponent(id);
+    var target=id.indexOf('long:')===0 ? 'sohelclips://long/'+encodeURIComponent(id.slice(5)) : 'sohelclips://video/'+encodeURIComponent(id);
     document.getElementById('openbtn').href=target;
     setTimeout(function(){ location.href=target; },300);
     return;

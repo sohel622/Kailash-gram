@@ -1,27 +1,154 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flashgram</title>
-<style>body{margin:0;font-family:system-ui,sans-serif;background:#07070d;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px}.logo{font-size:40px;font-weight:900;background:linear-gradient(90deg,#ff2e63,#ff8a00,#7c3aed,#00d4ff);-webkit-background-clip:text;background-clip:text;color:transparent}.btn{display:inline-block;text-decoration:none;font-weight:800;padding:13px 26px;border-radius:999px;background:linear-gradient(90deg,#ff2e63,#7c3aed);color:#fff}p{color:#c9c9d6;line-height:1.55}</style>
-</head><body><div>
-<div class="logo">Flashgram</div>
-<p id="msg">Opening your video in the app…</p>
-<a class="btn" id="openbtn" href="#">Open video in app</a>
-<p style="font-size:14px">If the app does not open, tap the button above.<br>If you do not have the app yet, <a href="/" style="color:#ff8a00">download Flashgram</a>.</p>
+<title>Flashgram — Watch. Create. Share.</title>
+<meta name="description" content="Flashgram is a short video app. Watch reels, follow creators, share videos and chat with friends. Download the Android app.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#07070d;color:#fff;overflow-x:hidden}
+a{color:inherit}
+.glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(600px 400px at 15% 10%,rgba(255,46,99,.35),transparent 60%),radial-gradient(700px 500px at 85% 30%,rgba(124,58,237,.35),transparent 60%),radial-gradient(600px 400px at 50% 90%,rgba(0,212,255,.22),transparent 60%)}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 22px;background:rgba(7,7,13,.72);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{font-size:26px;font-weight:900;letter-spacing:-.5px;background:linear-gradient(90deg,#ff2e63,#ff8a00,#7c3aed,#00d4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-block;text-decoration:none;font-weight:800;padding:13px 26px;border-radius:999px;background:linear-gradient(90deg,#ff2e63,#7c3aed);color:#fff;box-shadow:0 10px 30px rgba(255,46,99,.45);transition:transform .2s}
+.btn:hover{transform:translateY(-2px) scale(1.03)}
+.hero{text-align:center;padding:64px 20px 10px;position:relative}
+.hero h1{font-size:clamp(44px,9vw,92px);margin:0;line-height:1.02;letter-spacing:-2px}
+.hero h1 span{background:linear-gradient(90deg,#ff2e63,#ff8a00,#7c3aed,#00d4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#c9c9d6;font-size:clamp(16px,2.6vw,21px);max-width:640px;margin:18px auto 28px;line-height:1.55}
+.stage{perspective:1400px;display:flex;justify-content:center;align-items:flex-end;gap:0;padding:36px 10px 70px;min-height:560px}
+.phone{width:min(250px,52vw);border-radius:34px;padding:9px;background:#111;border:1px solid rgba(255,255,255,.22);box-shadow:0 40px 80px rgba(0,0,0,.65),0 0 0 4px #000;transform-style:preserve-3d;transition:transform .35s ease;flex:0 0 auto}
+.phone img{width:100%;display:block;border-radius:27px;aspect-ratio:9/19.5;object-fit:cover;object-position:top}
+.p1{transform:rotateY(24deg) rotateZ(-5deg) translateY(26px);z-index:1;margin-right:-46px}
+.p2{transform:rotateY(0deg) translateY(-14px) scale(1.06);z-index:3}
+.p3{transform:rotateY(-24deg) rotateZ(5deg) translateY(26px);z-index:1;margin-left:-46px}
+section{max-width:1080px;margin:0 auto;padding:56px 22px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;margin:70px 0}
+.row .phone{margin:0 auto;width:min(280px,72vw)}
+.row:nth-child(odd) .phone{transform:rotateY(16deg) rotateZ(-3deg)}
+.row:nth-child(even) .phone{transform:rotateY(-16deg) rotateZ(3deg)}
+h2{font-size:clamp(30px,5vw,48px);margin:0 0 14px;letter-spacing:-1px}
+.row p{color:#c9c9d6;font-size:18px;line-height:1.65;margin:0}
+.tag{display:inline-block;font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#ff8a00;margin-bottom:12px}
+.cta{text-align:center;padding:80px 22px 100px}
+.cta h2{font-size:clamp(36px,7vw,64px)}
+footer{text-align:center;color:#8a8a9c;padding:28px;border-top:1px solid rgba(255,255,255,.08)}
+#openbox{display:none;position:fixed;inset:0;z-index:100;background:#07070d;align-items:center;justify-content:center;text-align:center;padding:24px}
+#openbox .card{max-width:380px}#openbox p{color:#c9c9d6;line-height:1.55}
+@media(max-width:760px){.row{grid-template-columns:1fr;text-align:center}.p1,.p3{display:none}.stage{min-height:0}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<div id="openbox"><div class="card">
+  <div class="logo" style="font-size:40px">Flashgram</div>
+  <p id="openmsg">Opening your video in the app…</p>
+  <a class="btn" id="openbtn" href="#">Open video in app</a>
+  <p style="font-size:14px">If the app does not open, tap the button above. If you do not have the app yet, download it below.</p>
+  <p><a class="btn" href="Flashgram.apk" download>Download Flashgram</a></p>
+</div></div>
+
+<header>
+  <div class="logo">Flashgram</div>
+  <a class="btn" href="Flashgram.apk" download>⬇ Download</a>
+</header>
+
+<div class="hero">
+  <h1>Watch. Create.<br><span>Flashgram.</span></h1>
+  <p>Short videos, reels, creators and friends — all in one fast, beautiful app. Download Flashgram for Android and start watching.</p>
+  <a class="btn" href="Flashgram.apk" download>⬇ Download for Android</a>
 </div>
+
+<div class="stage" id="stage">
+  <div class="phone p1"><img src="images/reels.png" alt="Flashgram reels"></div>
+  <div class="phone p2"><img src="images/home.png" alt="Flashgram home feed"></div>
+  <div class="phone p3"><img src="images/profile.png" alt="Flashgram profile"></div>
+</div>
+
+<section>
+  <div class="row">
+    <div><span class="tag">Home Feed</span><h2>Your feed, your vibe</h2><p>Scroll through videos from creators you love. Like, comment, share and save — the feed learns what you enjoy and brings more of it to you.</p></div>
+    <div class="phone"><img src="images/home.png" alt="Home feed"></div>
+  </div>
+  <div class="row">
+    <div class="phone"><img src="images/reels.png" alt="Reels"></div>
+    <div><span class="tag">Reels</span><h2>Full-screen reels</h2><p>Swipe through full-screen short videos with music, likes and comments. Every reel is one swipe away from the next big moment.</p></div>
+  </div>
+  <div class="row">
+    <div><span class="tag">Profile</span><h2>Show who you are</h2><p>Your videos, followers and likes in one clean profile. Add your bio, grow your audience and let people discover your work.</p></div>
+    <div class="phone"><img src="images/profile.png" alt="Profile"></div>
+  </div>
+  <div class="row">
+    <div class="phone"><img src="images/inbox.png" alt="Inbox"></div>
+    <div><span class="tag">Inbox</span><h2>Friends &amp; messages</h2><p>See new followers, likes and messages in one place. Chat with friends and share videos with the people who matter.</p></div>
+  </div>
+  <div class="row">
+    <div><span class="tag">Creators</span><h2>Follow your favourites</h2><p>Discover creators, follow them in one tap and never miss a new video. Verified creators shine with a blue tick.</p></div>
+    <div class="phone"><img src="images/creator.png" alt="Creator profile"></div>
+  </div>
+</section>
+
+<div class="cta">
+  <h2>Get Flashgram today</h2>
+  <p style="color:#c9c9d6;font-size:18px">Free for Android. Tap download, install, and start watching.</p>
+  <a class="btn" href="Flashgram.apk" download style="font-size:19px;padding:17px 38px">⬇ Download Flashgram</a>
+</div>
+
+<footer>Flashgram — Watch. Create. Share.</footer>
+
 <script>
 (function(){
-  var q=new URLSearchParams(location.search);
-  var id=q.get('v')||q.get('video')||q.get('id');
-  if(!id){var m=location.pathname.match(/\/video\/([^\/]+)/); if(m) id=decodeURIComponent(m[1]);}
-  if(!id){ location.replace('/'); return; }
-  id=String(id).trim();
-  if(!/^[A-Za-z0-9_-]+$/.test(id)){
-    document.getElementById('msg').textContent='This video link is not valid.';
-    document.getElementById('openbtn').style.display='none'; return;
+  // Share deep link: ?v=<id> opens the video in the app.
+  function getId(){
+    var q=new URLSearchParams(location.search);
+    var lv=q.get('lv'); if(lv) return 'long:'+lv;
+    var id=q.get('v')||q.get('video')||q.get('id');
+    if(id) return id;
+    var m=location.pathname.match(/\/video\/([^\/]+)/);
+    if(m) return decodeURIComponent(m[1]);
+    return null;
   }
-  var target='sohelclips://video/'+encodeURIComponent(id);
-  document.getElementById('openbtn').href=target;
-  setTimeout(function(){ location.href=target; },300);
+  var raw=getId();
+  if(raw){
+    var id=String(raw).trim();
+    var box=document.getElementById('openbox');
+    box.style.display='flex';
+    if(!/^(long:)?[A-Za-z0-9_-]+$/.test(id)){
+      document.getElementById('openmsg').textContent='This video link is not valid.';
+      document.getElementById('openbtn').style.display='none';
+      return;
+    }
+    var target=id.indexOf('long:')===0 ? 'sohelclips://long/'+encodeURIComponent(id.slice(5)) : 'sohelclips://video/'+encodeURIComponent(id);
+    document.getElementById('openbtn').href=target;
+    setTimeout(function(){ location.href=target; },300);
+    return;
+  }
+  // 3D parallax tilt on the hero phones.
+  var stage=document.getElementById('stage');
+  var phones=stage.querySelectorAll('.phone');
+  function tilt(x,y){
+    phones.forEach(function(ph,i){
+      var base=[24,0,-24][i], rz=[-5,0,5][i], ty=[26,-14,26][i];
+      ph.style.transform='rotateY('+(base+x*14)+'deg) rotateX('+(-y*8)+'deg) rotateZ('+rz+'deg) translateY('+ty+'px)'+(i===1?' scale(1.06)':'');
+    });
+  }
+  document.addEventListener('mousemove',function(e){
+    tilt(e.clientX/innerWidth-.5, e.clientY/innerHeight-.5);
+  });
+  document.addEventListener('touchmove',function(e){
+    var t=e.touches[0]; if(t) tilt(t.clientX/innerWidth-.5, t.clientY/innerHeight-.5);
+  },{passive:true});
+  // Reveal rows with a 3D rise on scroll.
+  var rows=document.querySelectorAll('.row');
+  rows.forEach(function(r){r.style.opacity='0';r.style.transform='translateY(50px)';r.style.transition='opacity .7s ease,transform .7s ease';});
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='none';} });
+  },{threshold:.15});
+  rows.forEach(function(r){io.observe(r);});
 })();
-</script></body></html>
+</script>
+</body>
+</html>
